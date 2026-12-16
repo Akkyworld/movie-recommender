@@ -1,0 +1,11 @@
+# Virtual environment
+.venv/
+
+# Python and notebook caches
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Private planning notes
+AGENTS.md
+docs/
