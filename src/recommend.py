@@ -10,6 +10,13 @@ Add a title to see movies similar to it:
 """
 
 import sys
+from pathlib import Path
+
+# Run as a plain script (python src/recommend.py), the project folder is not on
+# the import path, so "from src..." would fail. Add it. With "python -m" it is
+# already there.
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import joblib
 import numpy as np

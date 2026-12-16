@@ -19,7 +19,7 @@ This project is not endorsed by the University of Minnesota or GroupLens.
 
 ## Setup
 
-Requires Python 3.13. On Windows, in Command Prompt:
+Requires Python 3.14. On Windows, in Command Prompt:
 
 ```
 python -m venv .venv
@@ -57,6 +57,18 @@ streamlit run app/app.py
 
 It opens in your browser at http://localhost:8501. Press `Ctrl+C` in Command Prompt to stop it.
 
+### Run with Docker
+
+No Python setup is needed, only [Docker Desktop](https://www.docker.com/products/docker-desktop/). From the project folder, run:
+
+```
+docker compose up --build
+```
+
+The first build takes a few minutes. Then open http://localhost:8501. Press `Ctrl+C` to stop the app, and run `docker compose down` to remove the container.
+
+The image contains the app, `src/`, the data and the trained model in `models/model.joblib`, so it works from a fresh clone of the repository.
+
 ### Frame interface
 
 The app includes a cinematic homepage, searchable favorites, genre filters, and
@@ -75,7 +87,7 @@ endorsed or certified by TMDB. Google Fonts is optional; system fonts are the fa
 - **Nothing picked:** the app shows popular movies.
 - **One or more movies picked:** it shows 10 "Top picks for you", and up to three "Because you liked..." lists.
 
-The trained model is included in `models/model.joblib`. To build it again, run `python -m src.recommend`.
+The trained model is included in `models/model.joblib`. To build it again, run `python src/train.py` (or `python -m src.recommend`; both do the same thing).
 
 ## Project structure
 
@@ -89,5 +101,15 @@ app/              the Streamlit app
 tests/            automated checks
 ```
 
-The layout follows the template given by our professor, adapted for a recommender: `src/train.py` became `src/recommend.py`. We added `tests/` and `src/evaluate.py`.
+The layout follows the template given by our professor, adapted for a recommender: the training code lives in `src/recommend.py`, and `src/train.py` simply runs it, so the template's `python src/train.py` still works. We added `tests/` and `src/evaluate.py`.
+
+## Use of AI assistants
+
+As the course's academic-integrity rules ask, this section says where we used an AI assistant and how.
+
+- **Streamlit app:** we used **Claude** (Anthropic) to help build the app's "Frame" interface in `app/app.py` and `app/style.css`: the homepage layout, poster cards, search, genre filters and styling. The recommendations it shows come from our own code in `src/`.
+- **Presentation:** we used **Claude** to help design and build our presentation slides (submitted separately), including the animations, the charts redrawn from our notebooks, and the speaker scripts. Every number on the slides comes from our notebooks and evaluation results.
+- **Everything else is our own work:** the problem framing, data cleaning and time-based split, the exploration notebook, the baselines and recommenders, the evaluation, the model comparison and the unit tests.
+
+We reviewed all AI-assisted work, checked it against our results, and can explain every part of it.
 
