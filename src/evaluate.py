@@ -6,7 +6,7 @@ Run from the project folder with:  python -m src.evaluate
 import pandas as pd
 
 from src.data import PROCESSED_DIR
-from src.recommend import PopularRecommender, RandomRecommender
+from src.recommend import build_models
 
 LIKED = 4.0  # a movie counts as liked when it is rated 4 or higher
 K = 10
@@ -47,22 +47,24 @@ def main():
     train = pd.read_csv(PROCESSED_DIR / "train.csv")
     validation = pd.read_csv(PROCESSED_DIR / "validation.csv")
 
-    models = {"Random": RandomRecommender(), "Most popular": PopularRecommender()}
+    models = build_models(train, movies)
     scores = {
-        name: evaluate(model.fit(train, movies), train, validation)
-        for name, model in models.items()
+        name: evaluate(model, train, validation) for name, model in models.items()
     }
     print("Scores on the validation set")
     print(pd.DataFrame(scores).T.astype({"users": int}).round(4))
 
     # One user in detail, so the score can be checked by hand
     user = 1
-    seen = set(train.loc[train["userId"] == user, "movieId"])
+    history = train[train["userId"] == user]
+    seen = set(history["movieId"])
+    liked = set(history.loc[history["rating"] >= LIKED, "movieId"])
     later = validation[(validation["userId"] == user) & (validation["rating"] >= LIKED)]
     titles = movies.set_index("movieId")["title"]
-    print(f"\nMost popular movies that user {user} had not seen (* = hit)")
-    for movie in models["Most popular"].recommend(set(), seen):
-        print("*" if movie in set(later["movieId"]) else " ", titles[movie])
+    for name in ["Most popular", "Item-based"]:
+        print(f"\n{name} recommendations for user {user} (* = hit)")
+        for movie in models[name].recommend(liked, seen):
+            print("*" if movie in set(later["movieId"]) else " ", titles[movie])
 
 
 if __name__ == "__main__":
