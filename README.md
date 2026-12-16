@@ -57,6 +57,21 @@ streamlit run app/app.py
 
 It opens in your browser at http://localhost:8501. Press `Ctrl+C` in Command Prompt to stop it.
 
+### Frame interface
+
+The app includes a cinematic homepage, searchable favorites, genre filters, and
+poster cards. Choose **More like this** on any card to add it to your favorites
+and refresh your recommendations. The layout adapts to smaller screens.
+
+**Sign in** is a lightweight, name-only session profile, not authentication.
+It does not create an account or persist personal data; you can browse as a guest.
+Favorites and your name last only for the current Streamlit session.
+
+Artwork is bundled locally in `app/assets/`, with typographic covers for films
+without a poster. Poster and backdrop images are sourced from TMDB's image CDN;
+all artwork belongs to its respective rights holders. This project is not
+endorsed or certified by TMDB. Google Fonts is optional; system fonts are the fallback.
+
 - **Nothing picked:** the app shows popular movies.
 - **One or more movies picked:** it shows 10 "Top picks for you", and up to three "Because you liked..." lists.
 

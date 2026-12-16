@@ -95,3 +95,42 @@ def test_page_explains_when_a_pick_has_too_few_ratings(app, rare_movie):
     assert not app.exception
     assert len(app.info) == 1
     assert [heading.value for heading in app.subheader] == ["Popular movies"]
+
+
+def test_movie_card_adds_a_favorite(app, model):
+    first = popular_movies(model)[0]
+    app.button(key=f"like_main_{first}").click().run()
+    assert not app.exception
+    assert app.multiselect[0].value == [first]
+    assert app.subheader[0].value == "Top picks for you"
+
+
+def test_genre_filters_cards(app, model):
+    app.pills[0].set_value("Sci-Fi").run()
+    assert not app.exception
+    cards = [
+        button.key for button in app.button
+        if button.key and button.key.startswith("like_main_")
+    ]
+    ids = [int(key.rsplit("_", 1)[1]) for key in cards]
+    assert ids
+    assert len(ids) <= 10
+    assert all("Sci-Fi" in movie["genres"] for movie in movie_details(model, ids))
+
+
+def test_simple_sign_in_and_sign_out(app):
+    next(button for button in app.button if "Sign in" in button.label).click().run()
+    app.text_input[0].set_value("Alex")
+    next(button for button in app.button if "Let’s find" in button.label).click().run()
+    assert not app.exception
+    assert app.session_state["viewer"] == "Alex"
+    next(button for button in app.button if button.label == "Sign out").click().run()
+    assert not app.exception
+    assert app.session_state["viewer"] == ""
+
+
+def test_empty_sign_in_shows_validation(app):
+    next(button for button in app.button if "Sign in" in button.label).click().run()
+    next(button for button in app.button if "Let’s find" in button.label).click().run()
+    assert not app.exception
+    assert app.error[0].value == "Please enter your name to continue."
