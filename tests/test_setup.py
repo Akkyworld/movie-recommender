@@ -1,4 +1,4 @@
-"""Phase 0 checks: the project is set up correctly on this computer."""
+"""Setup checks: the project is set up correctly on this computer."""
 
 import importlib
 from pathlib import Path

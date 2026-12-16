@@ -1,4 +1,4 @@
-"""Phase 4 checks: the final scores, the notebook and the app's model."""
+"""Evaluation checks: the final scores, the notebook and the app's model."""
 
 import json
 

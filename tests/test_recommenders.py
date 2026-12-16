@@ -1,4 +1,4 @@
-"""Phase 3 checks: the two similarity recommenders and the saved model."""
+"""Recommender checks: the two similarity recommenders and the saved model."""
 
 import joblib
 import pytest

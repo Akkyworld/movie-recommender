@@ -1,4 +1,4 @@
-"""Phase 2 checks: features, baselines and scoring."""
+"""Baseline checks: features, baselines and scoring."""
 
 import pandas as pd
 import pytest

@@ -1,4 +1,4 @@
-"""Phase 1 checks: the data is loaded, cleaned and split correctly."""
+"""Data checks: the data is loaded, cleaned and split correctly."""
 
 import pandas as pd
 import pytest

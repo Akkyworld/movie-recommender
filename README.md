@@ -49,7 +49,18 @@ We use the item-based model in the app. To get these numbers again, run `python 
 
 ## Running the app
 
-Added in Phase 5.
+After the setup above, start the app with:
+
+```
+streamlit run app/app.py
+```
+
+It opens in your browser at http://localhost:8501. Press `Ctrl+C` in Command Prompt to stop it.
+
+- **Nothing picked:** the app shows popular movies.
+- **One or more movies picked:** it shows 10 "Top picks for you", and up to three "Because you liked..." lists.
+
+The trained model is included in `models/model.joblib`. To build it again, run `python -m src.recommend`.
 
 ## Project structure
 
