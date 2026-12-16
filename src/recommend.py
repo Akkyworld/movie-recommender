@@ -14,9 +14,9 @@ import sys
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.neighbors import NearestNeighbors
+from sklearn.metrics.pairwise import cosine_similarity
 
-from src.data import PROCESSED_DIR, ROOT
+from src.data import ROOT, load_processed
 from src.features import build_genre_features, build_user_item_matrix
 
 MODEL_PATH = ROOT / "models" / "model.joblib"
@@ -67,20 +67,26 @@ class SimilarityRecommender:
     """
 
     def find_neighbours(self, features, movie_ids):
-        """Store the most similar movies, and their scores, for each movie."""
-        movie_ids = np.asarray(movie_ids)
-        # Ask for one extra, because the closest match is usually the movie itself
-        search = NearestNeighbors(n_neighbors=N_NEIGHBOURS + 1, metric="cosine")
-        distances, positions = search.fit(features).kneighbors(features)
-        # Cosine distance is 1 - similarity. Clip removes tiny rounding errors.
-        similarities = np.clip(1 - distances, 0, 1)
+        """Store the most similar movies, and their scores, for each movie.
 
+        `movie_ids` must be in increasing order, because ties go to the lower ID.
+        """
+        movie_ids = np.asarray(movie_ids)
         self.neighbours = {}
-        for row, movie in enumerate(movie_ids):
-            keep = (positions[row] != row) & (similarities[row] > 0)
-            ids = movie_ids[positions[row][keep]][:N_NEIGHBOURS]
-            scores = similarities[row][keep][:N_NEIGHBOURS]
-            self.neighbours[int(movie)] = list(zip(ids.tolist(), scores.tolist()))
+        # Work on 1,000 movies at a time. The full table would need about 760 MB.
+        for start in range(0, len(movie_ids), 1000):
+            block = cosine_similarity(features[start:start + 1000], features)
+            # Rounding makes equal scores exactly equal on every computer
+            block = block.round(6)
+            for i, scores in enumerate(block):
+                row = start + i
+                scores[row] = 0  # a movie is not its own neighbour
+                # A stable sort keeps tied movies in movie ID order
+                best = np.argsort(-scores, kind="stable")[:N_NEIGHBOURS]
+                best = best[scores[best] > 0]
+                self.neighbours[int(movie_ids[row])] = list(
+                    zip(movie_ids[best].tolist(), scores[best].tolist())
+                )
 
     def similar_to(self, movie, n=10):
         """The n movies most similar to one movie, best first."""
@@ -152,9 +158,11 @@ def save_model(models, movies, path=MODEL_PATH):
 
 
 def main():
-    movies = pd.read_csv(PROCESSED_DIR / "movies.csv", keep_default_na=False)
-    train = pd.read_csv(PROCESSED_DIR / "train.csv")
-    models = build_models(train, movies)
+    # Scoring is done in src/evaluate.py with separate models. The app's model
+    # learns from every rating, because more data gives better recommendations.
+    movies, train, validation, test = load_processed()
+    ratings = pd.concat([train, validation, test])
+    models = build_models(ratings, movies)
     save_model(models, movies)
     size = MODEL_PATH.stat().st_size / 1_000_000
     print(f"Saved {MODEL_PATH.name} ({size:.1f} MB)")
@@ -167,7 +175,7 @@ def main():
         print(f"No movie title contains '{search}'")
         return
     # If several titles match, use the one with the most ratings
-    counts = train["movieId"].value_counts()
+    counts = ratings["movieId"].value_counts()
     movie = max(found.index, key=lambda movie_id: counts.get(movie_id, 0))
     for name in ["Content-based", "Item-based"]:
         print(f"\n{name}: similar to {titles[movie]}")

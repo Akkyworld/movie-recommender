@@ -33,7 +33,19 @@ python -m pytest tests/
 
 ## Results
 
-Added in Phase 4.
+Each model recommends 10 movies to each user, and we check them against ratings kept hidden from it. The final scores are on the test set, averaged over the 591 users who liked at least one movie in it.
+
+| Model | Precision@10 | Hit-rate@10 |
+|---|---|---|
+| Random (baseline) | 0.2% | 1.7% |
+| Most popular (baseline) | 5.6% | 31.1% |
+| Content-based (genres) | 0.8% | 7.6% |
+| **Item-based collaborative filtering** | **7.8%** | **42.3%** |
+
+- **Precision@10:** the share of the 10 recommended movies that the user went on to rate 4 or higher.
+- **Hit-rate@10:** the share of users who got at least one such movie.
+
+We use the item-based model in the app. To get these numbers again, run `python -m src.evaluate test`. The full comparison and its limitations are in `notebooks/02_modeling.ipynb`.
 
 ## Running the app
 

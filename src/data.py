@@ -58,6 +58,17 @@ def split_ratings(ratings):
     return train, validation, test
 
 
+def load_processed():
+    """Read the cleaned movies and the three sets of ratings."""
+    # keep_default_na=False keeps an empty genre as "" instead of a missing value
+    movies = pd.read_csv(PROCESSED_DIR / "movies.csv", keep_default_na=False)
+    train, validation, test = [
+        pd.read_csv(PROCESSED_DIR / f"{name}.csv")
+        for name in ("train", "validation", "test")
+    ]
+    return movies, train, validation, test
+
+
 def main():
     ratings, movies = load_raw()
     train, validation, test = split_ratings(ratings)
