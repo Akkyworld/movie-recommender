@@ -65,6 +65,3 @@ tests/            automated checks
 
 The layout follows the template given by our professor, adapted for a recommender: `src/train.py` became `src/recommend.py`. We added `tests/` and `src/evaluate.py`.
 
-## AI use
-
-We used an AI assistant (Claude) to help plan the project, write code and tests, and explain concepts. The team reviewed and tested the work. Details are in our report.
