@@ -1,4 +1,4 @@
-"""Recommender checks: the two similarity recommenders and the saved model."""
+"""Recommender checks: the four similarity recommenders and the saved model."""
 
 import joblib
 import pytest
@@ -7,7 +7,7 @@ from src.data import clean_movies, load_raw, split_ratings
 from src.evaluate import evaluate
 from src.recommend import MODEL_PATH, N_NEIGHBOURS, build_models, save_model
 
-NAMES = ["Content-based", "Item-based"]
+NAMES = ["Content-based", "Content + tags", "SVD", "Item-based"]
 TOY_STORY = 1
 
 

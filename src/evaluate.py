@@ -6,6 +6,11 @@ Run from the project folder with:
 """
 
 import sys
+from pathlib import Path
+
+# Let "python src/evaluate.py" work as well as "python -m src.evaluate"
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pandas as pd
 

@@ -9,3 +9,7 @@ __pycache__/
 # Private planning notes
 AGENTS.md
 docs/
+
+
+# Presentation slides: kept locally, not part of the repository
+presentation/
