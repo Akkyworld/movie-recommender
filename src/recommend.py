@@ -21,15 +21,23 @@ if not __package__:
 import joblib
 import numpy as np
 import pandas as pd
+from sklearn.decomposition import TruncatedSVD
 from sklearn.metrics.pairwise import cosine_similarity
 
-from src.data import ROOT, load_processed
-from src.features import build_genre_features, build_user_item_matrix
+from src.data import ROOT, load_processed, load_tags
+from src.features import (
+    build_genre_features,
+    build_tag_features,
+    build_user_item_matrix,
+    tags_known_by,
+)
 
 MODEL_PATH = ROOT / "models" / "model.joblib"
 SEED = 42
 N_NEIGHBOURS = 50  # similar movies kept for each movie
 MIN_RATINGS = 10   # fewest ratings a movie needs for item-based filtering
+MIN_TAG_MOVIES = 2  # fewest movies a tag word must appear on
+N_FACTORS = 200    # hidden taste factors kept by matrix factorisation
 
 
 class RandomRecommender:
@@ -131,21 +139,63 @@ class ItemRecommender(SimilarityRecommender):
     def fit(self, ratings, movies):
         self.popular = PopularRecommender().fit(ratings, movies)
         # With very few ratings, two movies can look alike by chance
-        counts = ratings["movieId"].value_counts()
-        movie_ids = sorted(counts[counts >= MIN_RATINGS].index)
-        enough = ratings[ratings["movieId"].isin(movie_ids)]
+        movie_ids, enough = rated_enough(ratings)
         # Flip the table so each row is a movie described by its ratings
         features = build_user_item_matrix(enough, movie_ids).T.tocsr()
         self.find_neighbours(features, movie_ids)
         return self
 
 
+def rated_enough(ratings):
+    """The movies with at least MIN_RATINGS ratings, and only their ratings."""
+    counts = ratings["movieId"].value_counts()
+    movie_ids = sorted(counts[counts >= MIN_RATINGS].index)
+    return movie_ids, ratings[ratings["movieId"].isin(movie_ids)]
+
+
+class TagRecommender(SimilarityRecommender):
+    """Movies are similar when they share genres or words in users' tags."""
+
+    def __init__(self, tags=None):
+        # None means read data/raw/ml-latest-small/tags.csv when fitting
+        self.tags = tags
+
+    def fit(self, ratings, movies):
+        self.popular = PopularRecommender().fit(ratings, movies)
+        tags = load_tags() if self.tags is None else self.tags
+        # Only tags written within the training period, so nothing leaks
+        tags = tags_known_by(ratings, tags)
+        self.vectorizer, features = build_tag_features(movies, tags, MIN_TAG_MOVIES)
+        self.find_neighbours(features, movies["movieId"])
+        return self
+
+
+class SVDRecommender(SimilarityRecommender):
+    """Movies are similar when they score alike on hidden taste factors.
+
+    Truncated SVD (matrix factorisation) squeezes each movie's ratings from
+    about 600 users into N_FACTORS numbers. Two movies can then look alike
+    even when few users rated both.
+    """
+
+    def fit(self, ratings, movies):
+        self.popular = PopularRecommender().fit(ratings, movies)
+        movie_ids, enough = rated_enough(ratings)
+        matrix = build_user_item_matrix(enough, movie_ids).T.tocsr()  # movie rows
+        self.svd = TruncatedSVD(n_components=N_FACTORS, random_state=SEED)
+        factors = self.svd.fit_transform(matrix)  # one row of N_FACTORS per movie
+        self.find_neighbours(factors, movie_ids)
+        return self
+
+
 def build_models(ratings, movies):
-    """Train all four recommenders on the same ratings."""
+    """Train all six recommenders on the same ratings."""
     models = {
         "Random": RandomRecommender(),
         "Most popular": PopularRecommender(),
         "Content-based": ContentRecommender(),
+        "Content + tags": TagRecommender(),
+        "SVD": SVDRecommender(),
         "Item-based": ItemRecommender(),
     }
     for model in models.values():

@@ -40,10 +40,14 @@ Each model recommends 10 movies to each user, and we check them against ratings 
 | Random (baseline) | 0.2% | 1.7% |
 | Most popular (baseline) | 5.6% | 31.1% |
 | Content-based (genres) | 0.8% | 7.6% |
+| Content-based (genres + user tags) | 0.8% | 7.3% |
+| SVD matrix factorisation (200 factors) | 7.6% | 41.5% |
 | **Item-based collaborative filtering** | **7.8%** | **42.3%** |
 
 - **Precision@10:** the share of the 10 recommended movies that the user went on to rate 4 or higher.
 - **Hit-rate@10:** the share of users who got at least one such movie.
+
+Tags did not help, because only 16% of movies have any. SVD came a close second. Settings for item-based, SVD and tags were chosen on the validation set only.
 
 We use the item-based model in the app. To get these numbers again, run `python -m src.evaluate test`. The full comparison and its limitations are in `notebooks/02_modeling.ipynb`.
 

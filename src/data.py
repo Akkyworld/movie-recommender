@@ -24,6 +24,11 @@ def load_raw():
     return ratings, movies
 
 
+def load_tags():
+    """Read the original tags file: free-text words users attached to movies."""
+    return pd.read_csv(RAW_DIR / "tags.csv", keep_default_na=False)
+
+
 def clean_movies(movies):
     """Tidy the titles, add a year column, and separate genres with spaces."""
     movies = movies.copy()
