@@ -79,10 +79,27 @@ and refresh your recommendations. The layout adapts to smaller screens.
 It does not create an account or persist personal data; you can browse as a guest.
 Favorites and your name last only for the current Streamlit session.
 
-Artwork is bundled locally in `app/assets/`, with typographic covers for films
-without a poster. Poster and backdrop images are sourced from TMDB's image CDN;
-all artwork belongs to its respective rights holders. This project is not
-endorsed or certified by TMDB. Google Fonts is optional; system fonts are the fallback.
+Artwork for a few popular films is bundled in `app/assets/`. Every other film
+gets its poster from [TMDB](https://www.themoviedb.org/) (The Movie Database),
+using the TMDB ID that MovieLens gives in `links.csv`. A film with no poster, or
+whose image fails to load, shows a typographic cover instead.
+
+To fetch the poster list (once, a few minutes), get a free API key from
+themoviedb.org (Settings → API), then run:
+
+```
+$env:TMDB_API_KEY = "<your key>"   # PowerShell; on macOS/Linux: export TMDB_API_KEY=...
+python src/posters.py
+```
+
+This saves `data/processed/posters.csv` (poster file names only, no key). Commit
+that file so the deployed app has the posters too; images then load from TMDB's
+image server with no key needed. If the file is missing, the app still works and
+shows typographic covers.
+
+All artwork belongs to its respective rights holders. This product uses the TMDB
+API but is not endorsed or certified by TMDB. Google Fonts is optional; system
+fonts are the fallback.
 
 - **Nothing picked:** the app shows popular movies.
 - **One or more movies picked:** it shows 10 "Top picks for you", and up to three "Because you liked..." lists.
@@ -93,7 +110,7 @@ The trained model is included in `models/model.joblib`. To build it again, run `
 
 ```
 data/raw/         original dataset, never edited
-data/processed/   cleaned and split data, created by src/data.py
+data/processed/   cleaned and split data (src/data.py), poster list (src/posters.py)
 notebooks/        exploration and model comparison
 src/              all code the app depends on
 models/           the trained model
